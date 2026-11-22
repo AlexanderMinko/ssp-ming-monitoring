@@ -1,0 +1,4 @@
+# No knobs on purpose. Dashboards are globbed from dashboards/<folder>/*.json by templates/dashboards.yaml.
+# The label and annotation names must match the Grafana sidecar settings in
+# ssp-ming-exchange-terraform/platform/06-monitoring.tf (grafana.sidecar.dashboards).
+{}

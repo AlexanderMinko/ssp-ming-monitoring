@@ -1,0 +1,29 @@
+{{- /*
+One ConfigMap per dashboards/<folder>/<name>.json, in the release namespace (`monitoring`, where Grafana runs).
+
+  label grafana_dashboard: "1"   the Grafana sidecar (k8s-sidecar) watches ConfigMaps with this label and copies
+                                 each data key into a file under /var/lib/grafana/dashboards
+  annotation grafana_folder      the sidecar writes the file into that subdirectory, and Grafana's file provider
+                                 (foldersFromFilesStructure) turns the subdirectory into a Grafana folder
+
+One ConfigMap per dashboard, not one per folder: a ConfigMap holds at most 1 MiB, and one dashboard change
+then touches one object.
+*/ -}}
+{{- range $path, $_ := .Files.Glob "dashboards/*/*.json" }}
+{{- $folder := index (splitList "/" $path) 1 }}
+{{- $file := base $path }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "dashboard-%s-%s" $folder (trimSuffix ".json" $file) | lower | trunc 63 | trimSuffix "-" }}
+  labels:
+    grafana_dashboard: "1"
+    app.kubernetes.io/managed-by: {{ $.Release.Service }}
+    app.kubernetes.io/part-of: ssp-ming-monitoring
+  annotations:
+    grafana_folder: {{ $folder | quote }}
+data:
+  {{ $file }}: |-
+{{ $.Files.Get $path | indent 4 }}
+{{- end }}

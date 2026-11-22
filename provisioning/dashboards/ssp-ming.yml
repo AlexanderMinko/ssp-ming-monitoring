@@ -1,0 +1,18 @@
+# Local Compose Grafana only: load every dashboards/<folder>/*.json from this repo.
+# docker-compose.yml (ssp-ming-exchange) mounts ../ssp-ming-monitoring/dashboards at the path below.
+#
+# allowUiUpdates: true — locally Grafana is the workbench: edit and save in the UI, then run
+# scripts/pull.sh <uid> to write the JSON back here. A UI save that isn't pulled is lost when the
+# container is recreated. On EKS the sidecar's provider is read-only (chart default), so there the
+# repo is the only way in.
+apiVersion: 1
+
+providers:
+  - name: ssp-ming
+    orgId: 1
+    type: file
+    allowUiUpdates: true
+    updateIntervalSeconds: 10 # a changed file shows up in the UI within 10 s, no restart
+    options:
+      path: /var/lib/grafana/dashboards/ssp-ming
+      foldersFromFilesStructure: true # dashboards/exchange/*.json → Grafana folder "exchange"

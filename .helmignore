@@ -1,0 +1,9 @@
+# Only Chart.yaml, values.yaml, templates/ and dashboards/ belong in the chart.
+.git/
+.gitignore
+.mcp.json
+.claude/
+.idea/
+*.md
+provisioning/
+scripts/

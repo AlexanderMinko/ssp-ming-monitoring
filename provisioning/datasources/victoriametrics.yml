@@ -1,0 +1,20 @@
+# Local Compose Grafana only. Grafana reads this at startup and creates the datasource.
+# On EKS the victoria-metrics-k8s-stack chart creates the same datasource (defaultDatasources.victoriametrics).
+#
+# uid `VictoriaMetrics` MUST match the chart's uid: every panel stores the datasource uid, so the same
+# dashboard JSON then works in both Grafanas. Type `prometheus` on purpose: VictoriaMetrics serves the
+# Prometheus query API, so the built-in plugin works without installing anything (the chart does the same).
+apiVersion: 1
+
+# The old local uid was `victoriametrics`. Delete it so a long-lived Grafana doesn't keep both.
+deleteDatasources:
+  - name: VictoriaMetrics
+    orgId: 1
+
+datasources:
+  - name: VictoriaMetrics
+    uid: VictoriaMetrics
+    type: prometheus
+    access: proxy # Grafana's backend calls VictoriaMetrics, so the compose service name resolves
+    url: http://victoriametrics:8428
+    isDefault: true
