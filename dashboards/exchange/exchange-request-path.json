@@ -1,0 +1,3423 @@
+{
+  "uid": "exchange-request-path",
+  "title": "Exchange request path",
+  "description": "The SSP request path as boxes and arrows with live numbers (Canvas). Source: ssp-ming-monitoring/dashboards/exchange/exchange-request-path.json",
+  "tags": [
+    "exchange",
+    "bidders",
+    "ssp-ming"
+  ],
+  "editable": true,
+  "graphTooltip": 0,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "10s",
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "canvas",
+      "title": "Request path",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "description": "Clients \u2192 gateway \u2192 exchange \u2192 bidders, with MongoDB under both apps. Every query filters on `job` only, so it works on the laptop, kind and EKS. n/a = the part does not run or has no data.",
+      "gridPos": {
+        "h": 17,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(count(up{job=\"exchange\"} == 1)) or vector(-1)",
+          "legendFormat": "exchange up",
+          "instant": true,
+          "range": false,
+          "refId": "Q0"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(rate(http_server_requests_seconds_count{job=\"exchange\", uri!~\"/actuator.*\"}[$__rate_interval])) and on() (count(up{job=\"exchange\"} == 1) > 0)) or vector(-1)",
+          "legendFormat": "exchange rps",
+          "instant": true,
+          "range": false,
+          "refId": "Q1"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"exchange\", uri!~\"/actuator.*\"}[$__rate_interval])))) or vector(-1)",
+          "legendFormat": "exchange p99",
+          "instant": true,
+          "range": false,
+          "refId": "Q2"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(process_cpu_usage{job=\"exchange\"} * on(instance) system_cpu_count{job=\"exchange\"})) or vector(-1)",
+          "legendFormat": "exchange cpu",
+          "instant": true,
+          "range": false,
+          "refId": "Q3"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(jvm_memory_used_bytes{job=\"exchange\"})) or vector(-1)",
+          "legendFormat": "exchange memory",
+          "instant": true,
+          "range": false,
+          "refId": "Q4"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(rate(mongodb_driver_commands_seconds_count{job=\"exchange\"}[$__rate_interval])) and on() (count(up{job=\"exchange\"} == 1) > 0)) or vector(-1)",
+          "legendFormat": "exchange mongo rate",
+          "instant": true,
+          "range": false,
+          "refId": "Q5"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(rate(mongodb_driver_commands_seconds_sum{job=\"exchange\"}[$__rate_interval])) / (sum(rate(mongodb_driver_commands_seconds_count{job=\"exchange\"}[$__rate_interval])) > 0)) or vector(-1)",
+          "legendFormat": "exchange mongo avg",
+          "instant": true,
+          "range": false,
+          "refId": "Q6"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(count(up{job=\"bidders\"} == 1)) or vector(-1)",
+          "legendFormat": "bidders up",
+          "instant": true,
+          "range": false,
+          "refId": "Q7"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(rate(http_server_requests_seconds_count{job=\"bidders\", uri!~\"/actuator.*\"}[$__rate_interval])) and on() (count(up{job=\"bidders\"} == 1) > 0)) or vector(-1)",
+          "legendFormat": "bidders rps",
+          "instant": true,
+          "range": false,
+          "refId": "Q8"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"bidders\", uri!~\"/actuator.*\"}[$__rate_interval])))) or vector(-1)",
+          "legendFormat": "bidders p99",
+          "instant": true,
+          "range": false,
+          "refId": "Q9"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(process_cpu_usage{job=\"bidders\"} * on(instance) system_cpu_count{job=\"bidders\"})) or vector(-1)",
+          "legendFormat": "bidders cpu",
+          "instant": true,
+          "range": false,
+          "refId": "Q10"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(jvm_memory_used_bytes{job=\"bidders\"})) or vector(-1)",
+          "legendFormat": "bidders memory",
+          "instant": true,
+          "range": false,
+          "refId": "Q11"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(rate(mongodb_driver_commands_seconds_count{job=\"bidders\"}[$__rate_interval])) and on() (count(up{job=\"bidders\"} == 1) > 0)) or vector(-1)",
+          "legendFormat": "bidders mongo rate",
+          "instant": true,
+          "range": false,
+          "refId": "Q12"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(rate(mongodb_driver_commands_seconds_sum{job=\"bidders\"}[$__rate_interval])) / (sum(rate(mongodb_driver_commands_seconds_count{job=\"bidders\"}[$__rate_interval])) > 0)) or vector(-1)",
+          "legendFormat": "bidders mongo avg",
+          "instant": true,
+          "range": false,
+          "refId": "Q13"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "((sum(rate(exchange_wins_total[$__rate_interval])) or vector(0)) and on() (count(up{job=\"exchange\"} == 1) > 0)) or vector(-1)",
+          "legendFormat": "bid",
+          "instant": true,
+          "range": false,
+          "refId": "Q14"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "((sum(rate(exchange_nobid_total[$__rate_interval])) or vector(0)) and on() (count(up{job=\"exchange\"} == 1) > 0)) or vector(-1)",
+          "legendFormat": "no bid",
+          "instant": true,
+          "range": false,
+          "refId": "Q15"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "((sum(rate(exchange_reject_total[$__rate_interval])) or vector(0)) and on() (count(up{job=\"exchange\"} == 1) > 0)) or vector(-1)",
+          "legendFormat": "rejected",
+          "instant": true,
+          "range": false,
+          "refId": "Q16"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum by (bidder) (rate(exchange_bidder_requests_total[$__rate_interval]))) or label_replace(vector(-1), \"bidder\", \"alpha\", \"\", \"\") or label_replace(vector(-1), \"bidder\", \"beta\", \"\", \"\") or label_replace(vector(-1), \"bidder\", \"gamma\", \"\", \"\")",
+          "legendFormat": "{{bidder}} calls",
+          "instant": true,
+          "range": false,
+          "refId": "Q17"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "((sum by (bidder) (rate(exchange_bidder_requests_total{outcome=\"TIMEOUT\"}[$__rate_interval])) or 0 * sum by (bidder) (rate(exchange_bidder_requests_total[$__rate_interval]))) / sum by (bidder) (rate(exchange_bidder_requests_total[$__rate_interval]))) or label_replace(vector(-1), \"bidder\", \"alpha\", \"\", \"\") or label_replace(vector(-1), \"bidder\", \"beta\", \"\", \"\") or label_replace(vector(-1), \"bidder\", \"gamma\", \"\", \"\")",
+          "legendFormat": "{{bidder}} timeout",
+          "instant": true,
+          "range": false,
+          "refId": "Q18"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "((sum by (bidder) (rate(exchange_wins_total[$__rate_interval])) or 0 * sum by (bidder) (rate(exchange_bidder_requests_total[$__rate_interval]))) / ignoring(bidder) group_left() (sum(rate(exchange_wins_total[$__rate_interval])) > 0)) or label_replace(vector(-1), \"bidder\", \"alpha\", \"\", \"\") or label_replace(vector(-1), \"bidder\", \"beta\", \"\", \"\") or label_replace(vector(-1), \"bidder\", \"gamma\", \"\", \"\")",
+          "legendFormat": "{{bidder}} win share",
+          "instant": true,
+          "range": false,
+          "refId": "Q19"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(sum(rate(exchange_bidder_requests_total[$__rate_interval])) and on() (count(up{job=\"exchange\"} == 1) > 0)) or vector(-1)",
+          "legendFormat": "bidder calls total",
+          "instant": true,
+          "range": false,
+          "refId": "Q20"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "(max(mongodb_driver_pool_waitqueuesize{job=~\"exchange|bidders\"})) or vector(-1)",
+          "legendFormat": "mongo wait queue",
+          "instant": true,
+          "range": false,
+          "refId": "Q21"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "n/a",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "n/a",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* up$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* rps$|^bid$|^no bid$|^rejected$|.* calls$|^bidder calls total$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* p99$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.25
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.35
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* cpu$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: cores"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* memory$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* mongo rate$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* mongo avg$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* timeout$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* win share$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mongo wait queue"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "inlineEditing": false,
+        "showAdvancedTypes": true,
+        "panZoom": false,
+        "infinitePan": false,
+        "root": {
+          "type": "frame",
+          "name": "Element root",
+          "elements": [
+            {
+              "type": "rectangle",
+              "name": "Clients",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 2,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 20,
+                "top": 120,
+                "width": 170,
+                "height": 120,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off",
+              "connections": [
+                {
+                  "source": {
+                    "x": 1.0,
+                    "y": 0.0
+                  },
+                  "target": {
+                    "x": -1.0,
+                    "y": 0.0
+                  },
+                  "targetName": "Gateway",
+                  "color": {
+                    "fixed": "#8e8e8e"
+                  },
+                  "size": {
+                    "fixed": 2,
+                    "min": 1,
+                    "max": 10
+                  },
+                  "path": "straight"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "title clients",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 18,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Clients"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 30,
+                "top": 140,
+                "width": 150,
+                "height": 30,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "note clients",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 12,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "load generator, no metrics"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 30,
+                "top": 180,
+                "width": 150,
+                "height": 40,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "rectangle",
+              "name": "Gateway",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 2,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 270,
+                "top": 120,
+                "width": 170,
+                "height": 120,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off",
+              "connections": [
+                {
+                  "source": {
+                    "x": 1.0,
+                    "y": 0.33
+                  },
+                  "target": {
+                    "x": -1.0,
+                    "y": 0.66
+                  },
+                  "targetName": "Exchange",
+                  "color": {
+                    "fixed": "#8e8e8e"
+                  },
+                  "size": {
+                    "fixed": 2,
+                    "min": 1,
+                    "max": 10
+                  },
+                  "path": "straight"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "title gateway",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 18,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "API gateway"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 280,
+                "top": 140,
+                "width": 150,
+                "height": 30,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "note gateway",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 12,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "kind: Envoy, EKS: ALB, local: none. Not scraped"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 280,
+                "top": 175,
+                "width": 150,
+                "height": 55,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value exchange rps",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "exchange rps"
+                },
+                "size": 13,
+                "text": {
+                  "mode": "field",
+                  "field": "exchange rps",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 192,
+                "top": 150,
+                "width": 76,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "rectangle",
+              "name": "Exchange",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 2,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 560,
+                "top": 40,
+                "width": 330,
+                "height": 310,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off",
+              "connections": [
+                {
+                  "source": {
+                    "x": 1.0,
+                    "y": 0.6
+                  },
+                  "target": {
+                    "x": -1.0,
+                    "y": 0.75
+                  },
+                  "targetName": "Bidders",
+                  "color": {
+                    "fixed": "#8e8e8e"
+                  },
+                  "size": {
+                    "fixed": 2,
+                    "min": 1,
+                    "max": 10
+                  },
+                  "path": "straight"
+                },
+                {
+                  "source": {
+                    "x": 0.0,
+                    "y": -1.0
+                  },
+                  "target": {
+                    "x": -0.5,
+                    "y": 1.0
+                  },
+                  "targetName": "MongoDB",
+                  "color": {
+                    "fixed": "#8e8e8e"
+                  },
+                  "size": {
+                    "fixed": 2,
+                    "min": 1,
+                    "max": 10
+                  },
+                  "path": "straight"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "title exchange",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 18,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Exchange"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 575,
+                "top": 48,
+                "width": 300,
+                "height": 30,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label exchange up",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "instances up"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 575,
+                "top": 84,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value exchange up",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "exchange up"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "exchange up",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 725,
+                "top": 84,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label exchange rps",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "requests"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 575,
+                "top": 112,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value exchange rps",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "exchange rps"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "exchange rps",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 725,
+                "top": 112,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label exchange p99",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "p99 latency"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 575,
+                "top": 140,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value exchange p99",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "exchange p99"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "exchange p99",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 725,
+                "top": 140,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label bid",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "200 with a bid"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 575,
+                "top": 168,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value bid",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "bid"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "bid",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 725,
+                "top": 168,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label no bid",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "204 no bid"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 575,
+                "top": 196,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value no bid",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "no bid"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "no bid",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 725,
+                "top": 196,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label rejected",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "rejected"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 575,
+                "top": 224,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value rejected",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "rejected"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "rejected",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 725,
+                "top": 224,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label exchange cpu",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "CPU"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 575,
+                "top": 252,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value exchange cpu",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "exchange cpu"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "exchange cpu",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 725,
+                "top": 252,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label exchange memory",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "memory (JVM)"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 575,
+                "top": 280,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value exchange memory",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "exchange memory"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "exchange memory",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 725,
+                "top": 280,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value bidder calls total",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "bidder calls total"
+                },
+                "size": 13,
+                "text": {
+                  "mode": "field",
+                  "field": "bidder calls total",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 905,
+                "top": 100,
+                "width": 110,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "rectangle",
+              "name": "Bidders",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 2,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1030,
+                "top": 40,
+                "width": 470,
+                "height": 310,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off",
+              "connections": [
+                {
+                  "source": {
+                    "x": 0.0,
+                    "y": -1.0
+                  },
+                  "target": {
+                    "x": 0.5,
+                    "y": 1.0
+                  },
+                  "targetName": "MongoDB",
+                  "color": {
+                    "fixed": "#8e8e8e"
+                  },
+                  "size": {
+                    "fixed": 2,
+                    "min": 1,
+                    "max": 10
+                  },
+                  "path": "straight"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "title bidders",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 18,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Bidders"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 48,
+                "width": 300,
+                "height": 30,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label bidders up",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "instances up"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 84,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value bidders up",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "bidders up"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "bidders up",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1195,
+                "top": 84,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label bidders rps",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "requests"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 112,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value bidders rps",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "bidders rps"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "bidders rps",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1195,
+                "top": 112,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label bidders p99",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "p99 latency"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 140,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value bidders p99",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "bidders p99"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "bidders p99",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1195,
+                "top": 140,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label bidders cpu",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "CPU"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 168,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value bidders cpu",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "bidders cpu"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "bidders cpu",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1195,
+                "top": 168,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label bidders memory",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "memory (JVM)"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 196,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value bidders memory",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "bidders memory"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "bidders memory",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1195,
+                "top": 196,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "header bidder",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 12,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "bidder"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 230,
+                "width": 90,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "header calls",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 12,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "calls"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1135,
+                "top": 230,
+                "width": 120,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "header timeout",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 12,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "timeout"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1255,
+                "top": 230,
+                "width": 110,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "header win share",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 12,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "win share"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1365,
+                "top": 230,
+                "width": 110,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "name alpha",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "alpha"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 256,
+                "width": 90,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value alpha calls",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "alpha calls"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "alpha calls",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1135,
+                "top": 256,
+                "width": 120,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value alpha timeout",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "alpha timeout"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "alpha timeout",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1255,
+                "top": 256,
+                "width": 110,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value alpha win share",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "alpha win share"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "alpha win share",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1365,
+                "top": 256,
+                "width": 110,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "name beta",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "beta"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 282,
+                "width": 90,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value beta calls",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "beta calls"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "beta calls",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1135,
+                "top": 282,
+                "width": 120,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value beta timeout",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "beta timeout"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "beta timeout",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1255,
+                "top": 282,
+                "width": 110,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value beta win share",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "beta win share"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "beta win share",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1365,
+                "top": 282,
+                "width": 110,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "name gamma",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "gamma"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1045,
+                "top": 308,
+                "width": 90,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value gamma calls",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "gamma calls"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "gamma calls",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1135,
+                "top": 308,
+                "width": 120,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value gamma timeout",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "gamma timeout"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "gamma timeout",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1255,
+                "top": 308,
+                "width": 110,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value gamma win share",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "gamma win share"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "gamma win share",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1365,
+                "top": 308,
+                "width": 110,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "rectangle",
+              "name": "MongoDB",
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 2,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 760,
+                "top": 420,
+                "width": 520,
+                "height": 170,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "title mongo",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 18,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "MongoDB (as the apps' drivers see it)"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 775,
+                "top": 428,
+                "width": 490,
+                "height": 30,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "header mongo rate",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 12,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "commands"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 925,
+                "top": 464,
+                "width": 160,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "header mongo avg",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 12,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "avg time"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1085,
+                "top": 464,
+                "width": 170,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "mongo name exchange",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "exchange"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 775,
+                "top": 490,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value exchange mongo rate",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "exchange mongo rate"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "exchange mongo rate",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 925,
+                "top": 490,
+                "width": 160,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value exchange mongo avg",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "exchange mongo avg"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "exchange mongo avg",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1085,
+                "top": 490,
+                "width": 170,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "mongo name bidders",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "bidders"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 775,
+                "top": 518,
+                "width": 150,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value bidders mongo rate",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "bidders mongo rate"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "bidders mongo rate",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 925,
+                "top": 518,
+                "width": 160,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value bidders mongo avg",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "bidders mongo avg"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "bidders mongo avg",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1085,
+                "top": 518,
+                "width": 170,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "text",
+              "name": "label mongo wait queue",
+              "config": {
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "pool wait queue (max)"
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 775,
+                "top": 548,
+                "width": 250,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            },
+            {
+              "type": "metric-value",
+              "name": "value mongo wait queue",
+              "config": {
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text",
+                  "field": "mongo wait queue"
+                },
+                "size": 14,
+                "text": {
+                  "mode": "field",
+                  "field": "mongo wait queue",
+                  "fixed": ""
+                }
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8e8e8e"
+                },
+                "width": 0,
+                "radius": 8
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 1085,
+                "top": 548,
+                "width": 170,
+                "height": 24,
+                "rotation": 0
+              },
+              "links": [],
+              "oneClickMode": "off"
+            }
+          ],
+          "background": {
+            "color": {
+              "fixed": "transparent"
+            }
+          },
+          "border": {
+            "color": {
+              "fixed": "dark-green"
+            }
+          },
+          "constraint": {
+            "horizontal": "left",
+            "vertical": "top"
+          },
+          "placement": {
+            "left": 0,
+            "top": 0,
+            "width": 100,
+            "height": 100,
+            "rotation": 0
+          }
+        }
+      }
+    }
+  ]
+}

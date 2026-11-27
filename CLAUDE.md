@@ -23,7 +23,43 @@ provisioning/datasources/          local Compose only: the VictoriaMetrics datas
 provisioning/dashboards/           local Compose only: the file provider that loads dashboards/
 scripts/pull.sh <uid> [folder]     Grafana → dashboards/<folder>/<uid>.json, then runs check.sh
 scripts/check.sh                   lint: uid, file name, datasource uid, no "export externally"
+scripts/build_request_path.py      generates dashboards/exchange/exchange-request-path.json; --check finds drift
 ```
+
+## Dashboards
+
+| File | What it shows | Stacks |
+|---|---|---|
+| `dashboards/exchange/exchange-overview.json` | Auctions, fill, bidder outcomes and latency over time | local, kind, EKS |
+| `dashboards/exchange/exchange-request-path.json` | One Canvas panel (27/11/2026): clients → gateway → exchange → bidders, MongoDB under both apps, live numbers per box | local, kind, EKS |
+| `dashboards/exchange/app-memory.json` | JVM heap against the container's working set and limit, per pod | EKS only: cAdvisor and kube-state-metrics |
+
+**Writing a dashboard for every stack:** filter on `job` only (`exchange`, `bidders`). The laptop's series have no
+`pod` or `namespace` label, and the laptop has no cAdvisor or kube-state-metrics. Use the apps' own Micrometer
+metrics instead (`process_cpu_usage`, `jvm_memory_used_bytes`, `up`).
+
+### `exchange-request-path` (Canvas)
+
+- **The JSON is generated.** `scripts/build_request_path.py` is its source: change the layout or a query there,
+  then run it. Don't edit this dashboard in the UI or with `pull.sh`: the next run of the script overwrites that edit.
+  `python3 scripts/build_request_path.py --check` fails when the JSON and the script differ.
+  Why a script: 66 elements share pixel coordinates, and every query needs the same n/a sentinel.
+- **Each element binds to a field by name.** Every query is instant, and its legend is the field name
+  (`exchange rps`, `{{bidder}} timeout`). Renaming a legend breaks the element that shows it.
+- **A missing field shows "Field not found", not `noValue`.** So every query ends in `or vector(-1)`. The
+  per-bidder queries end in one `label_replace(vector(-1), "bidder", "<name>", "", "")` per bidder. A value
+  mapping shows `-1` as "n/a". This works because every real value is >= 0.
+- **Lazy counters** (`exchange_nobid_total`, `exchange_reject_total`) don't exist before the first no-bid or
+  reject. They read `(… or vector(0)) and on() (count(up{job="exchange"} == 1) > 0)`: 0 while the exchange runs,
+  n/a while it is down.
+- **The answer split comes from the exchange's counters** (`exchange_wins_total`, `exchange_nobid_total`,
+  `exchange_reject_total`), not from HTTP status. Rejects are answered 204 or 400 too.
+- **The bidder rows are hard-coded** `alpha`, `beta`, `gamma`: Canvas has no repeating rows. A new bidder needs
+  three more elements and a third `label_replace` in each per-bidder query.
+- **The layout is fixed, about 1,520 × 600 px.** On a narrower screen the right side is clipped. Arrows carry no
+  text, so the numbers on them are separate value elements placed over the arrows.
+- **Thresholds:** p99 amber from 250 ms and red from 350 ms (the auction deadlines). Timeout share amber from 5 %
+  and red from 20 %.
 
 ## How a dashboard reaches each Grafana
 
